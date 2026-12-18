@@ -388,7 +388,9 @@ class LiveYFinanceProvider(MarketDataProvider):
             tail = cached.tail(days)
             return [
                 OHLCVBar(
-                    date=row["date"],
+                    # Cache stores dates as ISO strings (scripts/fetch_nifty100.py);
+                    # normalize to datetime.date so sync_history's dedup matches DB rows.
+                    date=date.fromisoformat(str(row["date"])[:10]),
                     open=float(row["open"]),
                     high=float(row["high"]),
                     low=float(row["low"]),

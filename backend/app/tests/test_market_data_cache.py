@@ -52,6 +52,27 @@ def test_cache_round_trip(tmp_path, monkeypatch):
     assert manifest["TESTSYM"]["source"] == "synthetic-test"
 
 
+def test_live_provider_returns_date_objects_from_cache(tmp_path, monkeypatch):
+    """Cache stores dates as ISO strings (scripts/fetch_nifty100.py), but
+    MarketDataService.sync_history dedups against datetime.date values from
+    the DB. If the provider passed the strings through, every cached bar
+    looked "new" and re-seeding an already-populated DB hit
+    uq_market_data_stock_date."""
+    from datetime import date
+
+    from app.services.market_data.providers import LiveYFinanceProvider
+
+    monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(cache, "MANIFEST_PATH", tmp_path / "cache_manifest.json")
+    cache.write_cache("TESTSYM", _clean_df(), source="synthetic-test", validation_warnings=[])
+
+    bars = LiveYFinanceProvider().get_history("TESTSYM", days=10)
+
+    assert len(bars) == 10
+    assert all(type(b.date) is date for b in bars)
+    assert bars[0].date == date(2024, 1, 1)
+
+
 def test_read_cache_missing_symbol_returns_none(tmp_path, monkeypatch):
     monkeypatch.setattr(cache, "CACHE_DIR", tmp_path)
     assert cache.read_cache("NOPE") is None

@@ -31,7 +31,11 @@ to `requirements.txt` / `package.json`.
 | alembic | 1.14.0 | MIT | Phase 1 (unused until Phase 4) | Schema migrations |
 | pytest | 9.0.3 | MIT | Phase 1 (bumped Phase 21) | Testing |
 | httpx | 0.28.1 | BSD-3-Clause | Phase 1 | Test client HTTP support |
-| **yfinance** | **0.2.51** | **Apache-2.0** | **Phase 4** | **Live/cached market data source** |
+| **yfinance** | **1.9.0** | **Apache-2.0** | **Phase 4 (0.2.51 -> 1.9.0, local-setup fix)** | **Live/cached market data source. Bumped because 0.2.51 can no longer talk to Yahoo: every symbol failed with `JSONDecodeError` on a real-network machine (verified 2026-12-18); 1.9.0 fetched 101/106 NIFTY 100 symbols. License unchanged.** |
+| **curl_cffi** (transitive, via yfinance 1.x) | 0.17.1 | MIT | yfinance 1.9.0 bump | HTTP client with browser impersonation, used by yfinance 1.x to reach Yahoo |
+| **cffi** (transitive, via curl_cffi) | 2.1.1 | MIT-0 | yfinance 1.9.0 bump | C FFI, curl_cffi dependency |
+| **pycparser** (transitive, via cffi) | 3.12 | BSD-3-Clause | yfinance 1.9.0 bump | C parser, cffi dependency |
+| **protobuf** (transitive, via yfinance 1.x) | 7.37.0 | BSD-3-Clause | yfinance 1.9.0 bump | Decodes Yahoo's streaming price messages inside yfinance |
 | **pyarrow** | **23.0.1** | **Apache-2.0** | **Phase 4 (bumped Phase 21)** | **Parquet read/write for the local market-data cache** |
 | **matplotlib** | **3.11.2** | **PSF-based (BSD-style, matplotlib's own permissive license)** | **Phase 6** | **Calibration/reliability plot for the ML prediction pipeline** |
 | **feedparser** | **6.0.14** | **BSD-2-Clause** | **Phase 7** | **Parses Economic Times / Moneycontrol RSS feeds for real headline ingestion** |
